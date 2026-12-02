@@ -1,0 +1,11 @@
+<resources>
+    <style name="Theme.Yify" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/brand_dark</item>
+    </style>
+
+    <style name="Theme.Yify.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/brand_dark</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.Yify</item>
+    </style>
+</resources>
