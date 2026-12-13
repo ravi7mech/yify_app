@@ -13,5 +13,3 @@
 -dontwarn org.conscrypt.**
 -dontwarn org.bouncycastle.**
 -dontwarn org.openjsse.**
-# libtorrent4j (JNI/SWIG bindings are looked up by name from native code)
--keep class org.libtorrent4j.** { *; }

@@ -32,7 +32,7 @@ cd ios_app && xcodebuild -project YIFY.xcodeproj -scheme YIFY -configuration Deb
   -destination 'platform=iOS Simulator,name=iPhone 16 Pro' -derivedDataPath build build
 ```
 
-Android unit tests: `cd android_app && ./gradlew :app:testDebugUnitTest` (streaming parsers only). Otherwise, verify changes by building both apps and checking them on the emulator and simulator. To test streaming without copyrighted content, use Settings → "Stream a magnet link" with Blender's *Sintel* (CC-BY, it ships .srt files): `magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel&tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce&ws=https%3A%2F%2Fwebtorrent.io%2Ftorrents%2F`.
+There are no automated tests yet. Verify changes by building both apps and checking them on the emulator and simulator.
 
 ## Feature parity
 
@@ -41,8 +41,7 @@ Both apps have these screens and must stay in sync. If you change behaviour in o
 - **Discover**: "YIFY Browser" top bar with a search button (transparent over the hero, solid once scrolled), auto-advancing hero carousel, genre chips, shelves (Latest, Top rated, 4K, Most downloaded, genres, Fan favourites) with "See all" paged grids, pull to refresh.
 - **Search**: debounced (400 ms) search, recent searches (10 max), filter chips (quality, genre, minimum rating, sort, order), "Browse by genre".
 - **Details**: backdrop header with the gradient scrim, IMDb rating and optional Rotten Tomatoes rating, Download / Trailer / Save actions, stats, storyline, screenshots viewer, cast (opens IMDb), subtitles / IMDb / reviews / YTS links, suggestions.
-- **Torrent sheet**: versions sorted by quality, seed health, magnet link (copied to the clipboard if no torrent app is installed), .torrent download, copy and share. Android also has **Stream**.
-- **Streaming player + Streams tab (Android only, prototype)**: in-app torrent streaming with subtitles and Fit/Crop/Stretch picture size; Stream now / Stream later (background `DownloadService` for offline viewing); a local library that resumes from the saved position. iOS does not have it: App Store policy and background-networking limits make an in-app BitTorrent client impractical there, so this is a deliberate exception to feature parity.
+- **Torrent sheet**: versions sorted by quality, seed health, magnet link (copied to the clipboard if no torrent app is installed), .torrent download, copy and share.
 - **Saved**: bookmarked movies, available offline (Room on Android, a JSON file in Application Support on iOS).
 - **Settings**: theme (System/Light/Dark), dynamic colour (Android only), clear search history, clear image cache, current API mirror, version, source link.
 
@@ -56,8 +55,6 @@ Both apps have these screens and must stay in sync. If you change behaviour in o
 | Paging | `MovieRepository.pager` (Paging 3) | `Data/MoviePager.swift` |
 | Saved + settings | `data/local/`, `data/SettingsRepository.kt` | `Data/Stores.swift` |
 | Magnet / external links | `util/Actions.kt` | `Data/Links.swift` |
-| Torrent streaming + subtitles | `stream/` (engine, data source, subtitles, `StreamLibrary`), `ui/player/`, `ui/streams/`, `data/local/Streams.kt` | — |
-| Android TV interface | `ui/tv/` (TvApp nav + top menu, Home, Details, Browse/Search/Categories, Yours/Settings, `TvMovieTitle` with TMDB title logos via `data/TitleLogoRepository.kt`); `DeviceProfile.isTv`; low-storage mode in `stream/TorrentStream.kt` (`StorageWindow`) + `cpp/sparse.c` | — |
 | Header gradient + colours | `ui/components/HeaderGradient.kt`, `ui/theme/Theme.kt` | `Views/Components/Theme.swift` |
 | Screens | `ui/home`, `ui/search`, `ui/browse`, `ui/details`, `ui/saved`, `ui/settings` | `Views/*.swift` |
 
@@ -72,10 +69,7 @@ Both apps have these screens and must stay in sync. If you change behaviour in o
 
 ## Conventions
 
-- Bundle/application id: `com.ravi7mech.yify`. Version `2.0.0`. Android minSdk 26 / target 35 / compileSdk 36 (required by Media3 1.11); iOS deployment target 17.0.
-- TV: `DeviceProfile.isTv` (the `tv` build type, or running on Android TV) selects `TvApp` instead of `AppNavHost`. TV screens must reuse the phone app's ViewModels/repositories and only add UI. TV mode never downloads; streams use a sliding on-disk window and are deleted on close.
-- Room schema changes need a version bump and an `AutoMigration` (schemas are exported to `android_app/app/schemas/`); v2 added the `streams` table, v3 the `offline` column.
-- Streaming: libtorrent4j classes are kept in `proguard-rules.pro` (JNI looks them up by name). Native libs ship for arm64, armv7 and x86_64 and are stored compressed (`jniLibs.useLegacyPackaging`). Online subtitles are scraped from yifysubtitles.ch, which needs a browser User-Agent and a same-site Referer.
+- Bundle/application id: `com.ravi7mech.yify`. Version `2.0.0`. Android minSdk 26 / target 35; iOS deployment target 17.0.
 - The iOS project uses Xcode 16 **synchronized folders**: any file added under `ios_app/YIFY/` is compiled automatically, with no `project.pbxproj` edits needed. Don't add a project generator.
 - iOS uses Swift 5 language mode; `@MainActor @Observable` classes hold UI state.
 - Header gradient colours: violet `#6A11CB` → magenta `#D62F8C` → orange `#FF8A00`, with a dark band at the top and a fade into the background at the bottom.

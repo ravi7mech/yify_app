@@ -1,11 +1,5 @@
 package com.ravi7mech.yify.ui.details
 
-import com.ravi7mech.yify.ui.components.focusGlow
-import com.ravi7mech.yify.ui.components.TvInitialFocus
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.FocusRequester
-import com.ravi7mech.yify.YifyApp
 import com.ravi7mech.yify.ui.components.headerGradient
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -115,7 +109,6 @@ import com.ravi7mech.yify.ui.components.ShimmerBox
 import com.ravi7mech.yify.ui.components.StatusBarIcons
 import com.ravi7mech.yify.ui.components.posterKey
 import com.ravi7mech.yify.ui.components.sharedPoster
-import com.ravi7mech.yify.ui.navigation.PlayerRoute
 import com.ravi7mech.yify.ui.theme.ImdbYellow
 import com.ravi7mech.yify.ui.theme.StarYellow
 import com.ravi7mech.yify.util.Links
@@ -133,7 +126,6 @@ fun DetailsScreen(
     sharedKey: String?,
     onBack: () -> Unit,
     onMovieClick: (Movie, String) -> Unit,
-    onPlay: (PlayerRoute) -> Unit,
 ) {
     val vm = appViewModel(key = "details-$movieId") { DetailsViewModel(it.movieRepository, movieId) }
     val state by vm.state.collectAsStateWithLifecycle()
@@ -149,8 +141,6 @@ fun DetailsScreen(
 
     val collapsed by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
     val movie = state.movie
-    val watchFocus = remember { FocusRequester() }
-    TvInitialFocus(watchFocus, ready = movie != null)
     StatusBarIcons(overImage = !collapsed && movie != null)
 
     Scaffold(
@@ -173,7 +163,6 @@ fun DetailsScreen(
                     item(key = "actions") {
                         Actions(
                             movie = movie,
-                            watchFocus = watchFocus,
                             saved = saved,
                             onDownload = {
                                 if (movie.torrents.isEmpty()) showMessage("No downloads available yet")
@@ -217,8 +206,6 @@ fun DetailsScreen(
             }
 
             TopOverlay(
-                // The list scrolls under this bar, so D-pad "down" wouldn't find it on its own.
-                modifier = Modifier.focusProperties { down = watchFocus },
                 title = movie?.title.orEmpty(),
                 collapsed = collapsed,
                 onBack = onBack,
@@ -230,15 +217,7 @@ fun DetailsScreen(
     }
 
     if (showTorrents && movie != null) {
-        TorrentSheet(
-            movie,
-            onDismiss = { showTorrents = false },
-            onMessage = showMessage,
-            onStream = { torrent ->
-                showTorrents = false
-                onPlay(movie.playerRoute(torrent))
-            },
-        )
+        TorrentSheet(movie, onDismiss = { showTorrents = false }, onMessage = showMessage)
     }
     if (showSubtitles && movie != null) {
         SubtitleSheet(movie, onDismiss = { showSubtitles = false })
@@ -249,10 +228,10 @@ fun DetailsScreen(
 }
 
 @Composable
-private fun TopOverlay(modifier: Modifier, title: String, collapsed: Boolean, onBack: () -> Unit, onShare: (() -> Unit)?) {
+private fun TopOverlay(title: String, collapsed: Boolean, onBack: () -> Unit, onShare: (() -> Unit)?) {
     val barColor = MaterialTheme.colorScheme.surfaceContainer
     Row(
-        modifier
+        Modifier
             .fillMaxWidth()
             .background(if (collapsed) barColor else Color.Transparent)
             .windowInsetsPadding(WindowInsets.statusBars)
@@ -366,7 +345,7 @@ private fun Header(movie: Movie, sharedKey: String?) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Actions(movie: Movie, watchFocus: FocusRequester, saved: Boolean, onDownload: () -> Unit, onTrailer: () -> Unit, onToggleSave: () -> Unit) {
+private fun Actions(movie: Movie, saved: Boolean, onDownload: () -> Unit, onTrailer: () -> Unit, onToggleSave: () -> Unit) {
     Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
         if (movie.genres.isNotEmpty()) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 12.dp)) {
@@ -376,16 +355,15 @@ private fun Actions(movie: Movie, watchFocus: FocusRequester, saved: Boolean, on
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             Button(
                 onClick = onDownload,
-                modifier = Modifier.weight(1f).height(52.dp).focusRequester(watchFocus).focusGlow(CircleShape),
+                modifier = Modifier.weight(1f).height(52.dp),
                 contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
             ) {
-                val tv = LocalContext.current.let { remember { (it.applicationContext as YifyApp).container.isTv } }
-                Icon(if (tv) Icons.Rounded.PlayArrow else Icons.Rounded.Download, null)
-                Text(if (tv) "Watch" else "Download", Modifier.padding(start = 8.dp))
+                Icon(Icons.Rounded.Download, null)
+                Text("Download", Modifier.padding(start = 8.dp))
             }
             FilledTonalButton(
                 onClick = onTrailer,
-                modifier = Modifier.weight(1f).height(52.dp).focusGlow(CircleShape),
+                modifier = Modifier.weight(1f).height(52.dp),
                 enabled = movie.ytTrailerCode.isNotBlank(),
                 contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
             ) {
@@ -395,7 +373,7 @@ private fun Actions(movie: Movie, watchFocus: FocusRequester, saved: Boolean, on
             FilledIconToggleButton(
                 checked = saved,
                 onCheckedChange = { onToggleSave() },
-                modifier = Modifier.size(52.dp).focusGlow(CircleShape),
+                modifier = Modifier.size(52.dp),
             ) {
                 Icon(if (saved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, if (saved) "Remove from saved" else "Save")
             }

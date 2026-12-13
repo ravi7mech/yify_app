@@ -1,9 +1,5 @@
 package com.ravi7mech.yify.ui.browse
 
-import com.ravi7mech.yify.ui.components.TvInitialFocus
-import androidx.compose.runtime.remember
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Sort
@@ -78,8 +74,6 @@ fun BrowseScreen(
     StatusBarIcons()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var sortMenu by rememberSaveable { mutableStateOf(false) }
-    val gridFocus = remember { FocusRequester() }
-    TvInitialFocus(gridFocus, ready = items.itemCount > 0)
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -102,8 +96,6 @@ fun BrowseScreen(
                     }
                 },
                 scrollBehavior = scrollBehavior,
-                // The grid scrolls under the bar, so D-pad "down" wouldn't find it on its own.
-                modifier = Modifier.focusProperties { down = gridFocus },
                 colors = TopAppBarDefaults.topAppBarColors(scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer),
             )
         },
@@ -113,7 +105,6 @@ fun BrowseScreen(
             items = items,
             origin = "browse",
             onMovieClick = onMovieClick,
-            firstItemFocus = gridFocus,
             contentPadding = PaddingValues(
                 start = padding.calculateStartPadding(dir) + 16.dp,
                 end = padding.calculateEndPadding(dir) + 16.dp,

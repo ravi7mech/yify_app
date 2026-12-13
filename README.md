@@ -2,7 +2,7 @@
 
 Native rewrite of the original Ionic/Angular [yify_app](https://github.com/ravi7mech/yify_app) as two apps:
 
-- [`android_app/`](android_app/README.md): Kotlin + Jetpack Compose, including an in-app torrent streaming player with subtitles (prototype)
+- [`android_app/`](android_app/README.md): Kotlin + Jetpack Compose
 - [`ios_app/`](ios_app/README.md): Swift + SwiftUI
 
 ```bash
