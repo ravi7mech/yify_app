@@ -1,5 +1,6 @@
 package com.ravi7mech.yify.data.local
 
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -40,7 +41,13 @@ interface SavedMovieDao {
     suspend fun delete(id: Int)
 }
 
-@Database(entities = [SavedMovieEntity::class], version = 1, exportSchema = true)
+@Database(
+    entities = [SavedMovieEntity::class, StreamEntity::class],
+    version = 3,
+    exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
+)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun savedMovieDao(): SavedMovieDao
+    abstract fun streamDao(): StreamDao
 }
