@@ -80,6 +80,7 @@ fun MoviePosterCard(
     Column(
         modifier = modifier
             .then(if (width != null) Modifier.width(width) else Modifier.fillMaxWidth())
+            .focusGlow(PosterShape)
             .clip(PosterShape)
             .clickable(onClick = onClick),
     ) {
