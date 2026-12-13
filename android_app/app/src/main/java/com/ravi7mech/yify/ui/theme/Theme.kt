@@ -1,5 +1,12 @@
 package com.ravi7mech.yify.ui.theme
 
+import com.ravi7mech.yify.DeviceProfile
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.RippleConfiguration
+import androidx.compose.material3.LocalRippleConfiguration
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material.ripple.RippleAlpha
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -87,6 +94,13 @@ fun isAppInDarkTheme(mode: ThemeMode): Boolean = when (mode) {
     ThemeMode.DARK -> true
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+private val TvRipple = RippleConfiguration(
+    color = Color.White,
+    rippleAlpha = RippleAlpha(draggedAlpha = 0.16f, focusedAlpha = 0.3f, hoveredAlpha = 0.08f, pressedAlpha = 0.24f),
+)
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun YifyTheme(
     darkTheme: Boolean,
@@ -101,5 +115,13 @@ fun YifyTheme(
         darkTheme -> DarkColors
         else -> LightColors
     }
-    MaterialTheme(colorScheme = colors, typography = AppTypography, content = content)
+    val tv = LocalContext.current.let { remember { DeviceProfile.isTv(it) } }
+    MaterialTheme(colorScheme = colors, typography = AppTypography) {
+        if (tv) {
+            // Across a room the default focus tint is barely visible; make D-pad focus obvious.
+            CompositionLocalProvider(LocalRippleConfiguration provides TvRipple, content = content)
+        } else {
+            content()
+        }
+    }
 }

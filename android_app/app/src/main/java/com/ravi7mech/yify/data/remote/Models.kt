@@ -69,6 +69,9 @@ data class Movie(
 
     val backdrop: String get() = backgroundImageOriginal.ifBlank { backgroundImage.ifBlank { largeCoverImage } }
 
+    /** YTS backdrops are pre-blurred; the first large screenshot (details endpoint only) is sharp. */
+    val sharpBackdrop: String get() = largeScreenshot1.ifBlank { backdrop }
+
     val screenshots: List<Pair<String, String>>
         get() = listOf(
             mediumScreenshot1 to largeScreenshot1,

@@ -1,5 +1,7 @@
 package com.ravi7mech.yify.ui.components
 
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -36,6 +38,8 @@ fun PagedMovieGrid(
     header: (@Composable () -> Unit)? = null,
     emptyTitle: String = "No movies found",
     emptyMessage: String = "Try a different search or loosen the filters.",
+    /** Attached to the first movie, e.g. for D-pad focus on TV. */
+    firstItemFocus: FocusRequester? = null,
 ) {
     val refresh = items.loadState.refresh
     LazyVerticalGrid(
@@ -71,7 +75,12 @@ fun PagedMovieGrid(
                 ) { index ->
                     val movie = items[index] ?: return@items
                     val key = posterKey(origin, movie.id)
-                    MoviePosterCard(movie = movie, sharedKey = key, onClick = { onMovieClick(movie, key) })
+                    MoviePosterCard(
+                        movie = movie,
+                        sharedKey = key,
+                        onClick = { onMovieClick(movie, key) },
+                        modifier = if (index == 0 && firstItemFocus != null) Modifier.focusRequester(firstItemFocus) else Modifier,
+                    )
                 }
                 when (val append = items.loadState.append) {
                     is LoadState.Loading -> item(span = { GridItemSpan(maxLineSpan) }) {

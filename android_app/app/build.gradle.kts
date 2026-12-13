@@ -8,7 +8,7 @@ plugins {
 
 android {
     namespace = "com.ravi7mech.yify"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.ravi7mech.yify"
@@ -16,6 +16,14 @@ android {
         targetSdk = 35
         versionCode = 2
         versionName = "2.0.0"
+        buildConfigField("boolean", "TV_BUILD", "false")
+    }
+    ndkVersion = "27.1.12297006"
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
     }
 
     buildTypes {
@@ -26,6 +34,13 @@ android {
             // Signed with the debug key so the release APK is installable out of the box.
             // Replace with your own signingConfig before publishing.
             signingConfig = signingConfigs.getByName("debug")
+        }
+        // Sideloadable build for Android TV (e.g. OnePlus TV): ARM only, so the APK stays small.
+        create("tv") {
+            initWith(getByName("release"))
+            matchingFallbacks += "release"
+            buildConfigField("boolean", "TV_BUILD", "true")
+            ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
         }
     }
     compileOptions {
@@ -38,6 +53,11 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+    packaging {
+        // Compress libtorrent's native libraries inside the APK (~49 MB -> ~21 MB APK);
+        // they are extracted once at install time.
+        jniLibs.useLegacyPackaging = true
     }
 }
 
@@ -72,6 +92,12 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.okhttp.logging)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.media3.exoplayer)
+    implementation(libs.media3.ui)
+    implementation(libs.libtorrent4j)
+    implementation(libs.libtorrent4j.arm64)
+    implementation(libs.libtorrent4j.arm)
+    implementation(libs.libtorrent4j.x64)
     debugImplementation(libs.androidx.compose.ui.tooling)
     testImplementation(libs.junit)
 }

@@ -35,9 +35,11 @@ import com.ravi7mech.yify.ui.components.LocalNavAnimatedScope
 import com.ravi7mech.yify.ui.components.LocalSharedTransitionScope
 import com.ravi7mech.yify.ui.details.DetailsScreen
 import com.ravi7mech.yify.ui.home.DiscoverScreen
+import com.ravi7mech.yify.ui.player.PlayerScreen
 import com.ravi7mech.yify.ui.saved.SavedScreen
 import com.ravi7mech.yify.ui.search.SearchScreen
 import com.ravi7mech.yify.ui.settings.SettingsScreen
+import com.ravi7mech.yify.ui.streams.StreamsScreen
 
 private fun NavHostController.navigateTopLevel(route: Any) = navigate(route) {
     popUpTo(graph.findStartDestination().id) { saveState = true }
@@ -105,8 +107,11 @@ fun AppNavHost() {
                     composable<SavedRoute> {
                         Animated { SavedScreen(onMovieClick = openMovie) }
                     }
+                    composable<StreamsRoute> {
+                        StreamsScreen(onPlay = { nav.navigate(it) })
+                    }
                     composable<SettingsRoute> {
-                        SettingsScreen()
+                        SettingsScreen(onPlayMagnet = { nav.navigate(it) })
                     }
                     composable<BrowseRoute> { backStack ->
                         val route = backStack.toRoute<BrowseRoute>()
@@ -120,8 +125,12 @@ fun AppNavHost() {
                                 sharedKey = route.sharedKey,
                                 onBack = { nav.popBackStack() },
                                 onMovieClick = openMovie,
+                                onPlay = { nav.navigate(it) },
                             )
                         }
+                    }
+                    composable<PlayerRoute> { backStack ->
+                        PlayerScreen(backStack.toRoute<PlayerRoute>(), onBack = { nav.popBackStack() })
                     }
                 }
             }
